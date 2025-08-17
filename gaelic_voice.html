@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="gd">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guth Gàidhlig (Offline)</title>
+  <style>
+    html, body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; background:#f6f7f8; color:#0f172a; }
+    .wrap { max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: white; border-radius: 16px; padding: 1rem; box-shadow: 0 8px 24px rgba(2,6,23,0.08); border: 1px solid #e5e7eb; }
+    .row { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media (min-width: 720px) { .row-3 { grid-template-columns: 1fr 1fr 1fr; } }
+    label { font-size: 0.9rem; opacity: .9; }
+    select, input[type="range"], textarea, button { width: 100%; }
+    textarea { min-height: 160px; padding: .75rem; border-radius: 12px; border: 1px solid #e5e7eb; }
+    select, input[type="range"] { padding: .5rem; border-radius: 12px; border: 1px solid #e5e7eb; }
+    button { padding: .65rem .9rem; border-radius: 12px; border: 1px solid #0f172a10; background: #4f46e5; color: white; cursor: pointer; }
+    button.secondary { background: #fff; color: #0f172a; }
+    .pill { display:inline-block; padding:.25rem .6rem; border-radius:999px; border:1px solid #e5e7eb; background:white; margin:.15rem; cursor:pointer; }
+    .warn { background:#fffbeb; border:1px solid #fef3c7; color:#92400e; border-radius:12px; padding:.75rem; }
+    .muted { opacity:.75; font-size:.9rem; }
+    code { background:#0f172a; color:#e2e8f0; padding:.25rem .4rem; border-radius:8px; }
+  </style>
+  <!-- IMPORTANT: Place the three files locally at ./espeakng/ before opening this HTML offline. -->
+  <script src="./espeakng/espeakng.min.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Guth Gàidhlig (Offline, Browser)</h1>
+    <p class="muted">A fully client‑side Scottish Gaelic voice powered by eSpeak NG. Works offline once files are present.</p>
+
+    <div id="warning" class="warn" style="display:none"></div>
+
+    <div class="card" style="margin-top:1rem">
+      <label for="preset">Voice preset</label>
+      <select id="preset">
+        <option value="gd+f3|175|55">Ceòlach — female, warm (gd + f3)</option>
+        <option value="gd+m3|170|42">Beòthail — male, bright (gd + m3)</option>
+        <option value="gd+croak|165|48">Sònraichte — textured (gd + croak)</option>
+        <option value="gd|180|50">Bunaiteach — neutral (gd)</option>
+      </select>
+
+      <div class="row row-3" style="margin-top:1rem">
+        <div>
+          <label>Rate (words/min) <span id="rateVal">175</span></label>
+          <input id="rate" type="range" min="120" max="220" value="175" />
+        </div>
+        <div>
+          <label>Pitch (0–99) <span id="pitchVal">55</span></label>
+          <input id="pitch" type="range" min="30" max="70" value="55" />
+        </div>
+        <div>
+          <label>Volume (0–100) <span id="volVal">100</span></label>
+          <input id="volume" type="range" min="0" max="100" value="100" />
+        </div>
+      </div>
+
+      <label style="display:block; margin-top:1rem">Teacsa</label>
+      <textarea id="text">Halò! Is mise guth Gàidhlig. Tha mi a’ leughadh Gàidhlig dhut gu ceart.</textarea>
+
+      <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.5rem">
+        <span class="pill" data-ex="Ciamar a tha thu?">+ Ciamar a tha thu?</span>
+        <span class="pill" data-ex="Dè an t‑ainm a th’ ort?">+ Dè an t‑ainm a th’ ort?</span>
+        <span class="pill" data-ex="Tha mi ag ionnsachadh na Gàidhlig.">+ Tha mi ag ionnsachadh na Gàidhlig.</span>
+        <span class="pill" data-ex="Tapadh leat!">+ Tapadh leat!</span>
+        <span class="pill" data-ex="Chan eil mi ga thuigsinn fhathast.">+ Chan eil mi ga thuigsinn fhathast.</span>
+      </div>
+
+      <div style="display:flex; gap:.5rem; margin-top:1rem">
+        <button id="speak">Bruidhinn</button>
+        <button id="stop" class="secondary">Sguir</button>
+      </div>
+
+      <p class="muted" style="margin-top:1rem">Tip: Hold <code>Alt</code> (or <code>Option</code>) while clicking a phrase to insert it on a new line.</p>
+    </div>
+
+    <div class="card" style="margin-top:1rem">
+      <h3 style="margin-top:0">How this voice works</h3>
+      <p>The presets above apply eSpeak NG’s Scottish Gaelic voice (<code>gd</code>) with variants (e.g., <code>f3</code>, <code>m3</code>) plus rate/pitch shaping. This gives you a consistent, properly Gaelic pronunciation engine you can use offline.</p>
+      <ol>
+        <li>Download these three files and place them in <code>./espeakng/</code> beside this HTML file:
+          <ul>
+            <li><code>espeakng.min.js</code></li>
+            <li><code>espeakng.worker.js</code></li>
+            <li><code>espeakng.worker.data</code></li>
+          </ul>
+        </li>
+        <li>Open this file in your browser. Everything runs locally (no internet required).</li>
+        <li>Choose a preset (that’s your “voice”), tweak rate/pitch if you like, and click <strong>Bruidhinn</strong>.</li>
+      </ol>
+      <p class="muted">Advanced: You can create your own presets by combining <code>gd</code> with eSpeak NG variants such as <code>f2</code>, <code>f4</code>, <code>m2</code>, <code>whisper</code>, etc., and adjusting rate/pitch. Example: <code>gd+f2|170|58</code>.</p>
+    </div>
+
+    <p class="muted" style="margin-top:1rem">© You. Voice created with open‑source eSpeak NG; this page is yours to modify.</p>
+  </div>
+
+  <script>
+    const warn = (msg) => { const el = document.getElementById('warning'); el.textContent = msg; el.style.display = 'block'; };
+
+    // UI Elements
+    const presetSel = document.getElementById('preset');
+    const rateRange = document.getElementById('rate');
+    const pitchRange = document.getElementById('pitch');
+    const volRange = document.getElementById('volume');
+    const rateVal = document.getElementById('rateVal');
+    const pitchVal = document.getElementById('pitchVal');
+    const volVal = document.getElementById('volVal');
+    const txt = document.getElementById('text');
+    const speakBtn = document.getElementById('speak');
+    const stopBtn = document.getElementById('stop');
+
+    // Sample phrase chips
+    document.querySelectorAll('.pill').forEach(p => {
+      p.addEventListener('click', () => {
+        const line = p.getAttribute('data-ex');
+        if (line) {
+          if (window.event && (window.event.altKey || window.event.metaKey)) {
+            txt.value = (txt.value ? txt.value + '\n' : '') + line;
+          } else {
+            txt.value = line;
+          }
+        }
+      });
+    });
+
+    function applyPreset() {
+      const [voiceSpec, r, pi] = presetSel.value.split('|');
+      rateRange.value = r; rateVal.textContent = r;
+      pitchRange.value = pi; pitchVal.textContent = pi;
+      // volume unchanged
+      espeakSetVoice(voiceSpec);
+    }
+
+    function espeakSetVoice(spec) {
+      // spec examples: 'gd', 'gd+f3', 'gd+m3', 'gd+whisper'
+      const [lang, variant] = spec.split('+');
+      if (!window.espeakNG) { warn('eSpeak NG core not loaded. Ensure the three files are in ./espeakng/'); return; }
+      try {
+        window.espeakNG.setVoice(lang || 'gd');
+        if (variant) {
+          if (window.espeakNG.setVoiceVariant) {
+            window.espeakNG.setVoiceVariant(variant);
+          } else {
+            // Fallback: some builds accept variant as part of voice code
+            window.espeakNG.setVoice(lang + '+' + variant);
+          }
+        }
+      } catch (e) {
+        warn('Could not set voice: ' + (e && e.message ? e.message : e));
+      }
+    }
+
+    // Keep UI numbers in sync
+    rateRange.addEventListener('input', () => rateVal.textContent = rateRange.value);
+    pitchRange.addEventListener('input', () => pitchVal.textContent = pitchRange.value);
+    volRange.addEventListener('input', () => volVal.textContent = volRange.value);
+
+    // Speech controls
+    speakBtn.addEventListener('click', async () => {
+      if (!window.espeakNG) { warn('eSpeak NG core not loaded.'); return; }
+      const [voiceSpec] = presetSel.value.split('|');
+      espeakSetVoice(voiceSpec);
+      window.espeakNG.setRate(parseInt(rateRange.value, 10));
+      window.espeakNG.setPitch(parseInt(pitchRange.value, 10));
+      window.espeakNG.setVolume(parseInt(volRange.value, 10));
+      try {
+        window.espeakNG.speak(txt.value);
+      } catch (e) {
+        warn('Speak failed: ' + (e && e.message ? e.message : e));
+      }
+    });
+
+    stopBtn.addEventListener('click', () => {
+      if (window.espeakNG && window.espeakNG.stop) window.espeakNG.stop();
+    });
+
+    // On ready
+    if (window.espeakNG) {
+      window.espeakNG.onready = function () {
+        applyPreset();
+      };
+    } else {
+      warn('Waiting for eSpeak NG core… If this persists, check the script path ./espeakng/espeakng.min.js');
+    }
+
+    // Initialize preset now (UI only); the actual engine settings apply onready
+    applyPreset();
+  </script>
+</body>
+</html>
